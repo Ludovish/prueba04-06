@@ -1,4 +1,3 @@
-const { act } = require('react');
 const infoData = require('../data/infoData');
 
 //Obtener general

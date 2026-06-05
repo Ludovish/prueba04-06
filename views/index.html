@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Super Feo</title>
+</head>
+<body>
+    <h1>Panel de Pruebas Básico</h1>
+    <hr>
+
+    <fieldset>
+        <legend>Seguridad (Token)</legend>
+        <label>Token:</label>
+        <input type="text" id="tokenInput" value="mi-clave-secreta">
+    </fieldset>
+    <br>
+
+    <fieldset>
+        <legend>Obtener Datos (GET)</legend>
+        <button onclick="cargarTodos()">Cargar Todos</button>
+        <br><br>
+        <label>ID:</label>
+        <input type="number" id="buscarId">
+        <button onclick="cargarPorId()">Buscar por ID</button>
+    </fieldset>
+    <br>
+
+    <fieldset>
+        <legend>Crear Registro (POST)</legend>
+        <form id="formCrear">
+            <label>Nombre:</label> <input type="text" id="crearNombre" required><br><br>
+            <label>Correo:</label> <input type="email" id="crearCorreo" required><br><br>
+            <label>Teléfono:</label> <input type="text" id="crearTelefono"><br><br>
+            <button type="submit">Crear (POST)</button>
+        </form>
+    </fieldset>
+    <br>
+
+    <fieldset>
+        <legend>Actualizar Registro (PUT)</legend>
+        <form id="formActualizar">
+            <label>ID a modificar:</label> <input type="number" id="actId" required><br><br>
+            <label>Nuevo Nombre:</label> <input type="text" id="actNombre"><br><br>
+            <label>Nuevo Correo:</label> <input type="email" id="actCorreo"><br><br>
+            <label>Nuevo Teléfono:</label> <input type="text" id="actTelefono"><br><br>
+            <button type="submit">Actualizar (PUT)</button>
+        </form>
+    </fieldset>
+    <br>
+
+    <fieldset>
+        <legend>Respuesta del Servidor</legend>
+        <p>Estatus HTTP: <span id="statusOutput">-</span></p>
+        <pre id="jsonOutput">Esperando respuesta...</pre>
+    </fieldset>
+
+    <script>
+        const API_URL = '/api/info';
+
+        function mostrarRespuesta(status, data) {
+            document.getElementById('statusOutput').innerText = status;
+            document.getElementById('jsonOutput').innerText = JSON.stringify(data, null, 2);
+        }
+
+        async function cargarTodos() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                mostrarRespuesta(res.status, data);
+            } catch (err) {
+                mostrarRespuesta("Error", err.message);
+            }
+        }
+
+        async function cargarPorId() {
+            const id = document.getElementById('buscarId').value;
+            if (!id) return alert("Ingresa un ID");
+            try {
+                const res = await fetch(`${API_URL}/${id}`);
+                const data = await res.json();
+                mostrarRespuesta(res.status, data);
+            } catch (err) {
+                mostrarRespuesta("Error", err.message);
+            }
+        }
+
+        document.getElementById('formCrear').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = document.getElementById('tokenInput').value;
+            const cuerpo = {
+                nombre: document.getElementById('crearNombre').value,
+                correo: document.getElementById('crearCorreo').value,
+                telefono: document.getElementById('crearTelefono').value
+            };
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': token },
+                    body: JSON.stringify(cuerpo)
+                });
+                const data = await res.json();
+                mostrarRespuesta(res.status, data);
+                if(res.ok) document.getElementById('formCrear').reset();
+            } catch (err) {
+                mostrarRespuesta("Error", err.message);
+            }
+        });
+
+        document.getElementById('formActualizar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('actId').value;
+            const token = document.getElementById('tokenInput').value;
+            const cuerpo = {};
+            
+            if (document.getElementById('actNombre').value) cuerpo.nombre = document.getElementById('actNombre').value;
+            if (document.getElementById('actCorreo').value) cuerpo.correo = document.getElementById('actCorreo').value;
+            if (document.getElementById('actTelefono').value) cuerpo.telefono = document.getElementById('actTelefono').value;
+
+            try {
+                const res = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': token },
+                    body: JSON.stringify(cuerpo)
+                });
+                const data = await res.json();
+                mostrarRespuesta(res.status, data);
+                if(res.ok) document.getElementById('formActualizar').reset();
+            } catch (err) {
+                mostrarRespuesta("Error", err.message);
+            }
+        });
+    </script>
+</body>
+</html>

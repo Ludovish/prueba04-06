@@ -1,11 +1,13 @@
-const express = require(express);
+const express = require('express');
 const app = express();
 const path = require('path');
 const routes = require('./routes/infoRoutes');
-const logger = requiere('./middleware/logger');
+const logger = require('./middleware/logger');
+const infoRoutes = require('./routes/infoRoutes');
 
 app.use(express.json());
 app.use(logger);
+app.use(express.static(path.join(__dirname, 'views')));
 
 app.use('/api/info', infoRoutes);
 
