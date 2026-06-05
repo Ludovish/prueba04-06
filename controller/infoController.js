@@ -3,7 +3,7 @@ const servicio = require('../services/infoService');
 //Verificacion general
 const get = (req, res) =>
 {
-    const info = service.getInfo();
+    const info = servicio.getInfo();
     res.status(200).json(info);
 }
 
@@ -26,6 +26,9 @@ const crear = (req, res) =>
     if (!nombre || !correo) {
         return res.status(400).json({error: "Falta rellenar campos"}); //Esto es si no rellena nombre y correo
     }
+
+    const nuevo = servicio.crearInfo({ nombre, correo, telefono });
+    res.status(201).json(nuevo);
 }
 
 const actualizar = (req, res) =>

@@ -16,4 +16,4 @@ const info =
     }
 ];
 
-module.export = info;
+module.exports = info;
